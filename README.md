@@ -25,18 +25,19 @@ Este repositório contém a configuração oficial do **Helix** de Gabriel Frigo
 
 ## 📁 Catálogo da Estrutura
 
-| Arquivo                              | Descrição                                                                |
-| :----------------------------------- | :----------------------------------------------------------------------- |
-| [`TODO.md`](TODO.md)                 | Roadmap estratégico, matriz de status e backlog de evolução              |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guia de contribuição, configuração de ganchos Git e quality gates        |
-| [`helix.sh`](helix.sh)               | Interface unificada de componente (CLI para test, doctor, update)        |
-| [`config.toml`](config.toml)         | Configuração principal do editor para PTY/GUI 24-bit, cursor e atalhos   |
-| [`config-tty.toml`](config-tty.toml) | Configuração soberana de console Raw TTY (16 cores ANSI, sem true-color) |
-| [`themes/`](themes/)                 | Temas calibrados (`dark_plus.toml` e `term16_dark.toml`) sem inversão    |
-| [`languages.toml`](languages.toml)   | Definição de indentação e servidores por linguagem                       |
-| [`AGENTS.md`](AGENTS.md)             | Briefing arquitetural para agentes de inteligência artificial            |
-| [`PRINCIPLES.md`](PRINCIPLES.md)     | Os 22 Princípios de Engenharia UNIX + Clean Code                         |
-| [`ENVIRONMENT.md`](ENVIRONMENT.md)   | Manifesto do ecossistema Universal Environment                           |
+| Arquivo                              | Descrição                                                               |
+| :----------------------------------- | :---------------------------------------------------------------------- |
+| [`TODO.md`](TODO.md)                 | Roadmap estratégico, matriz de status e backlog de evolução             |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guia de contribuição, configuração de ganchos Git e quality gates       |
+| [`helix.sh`](helix.sh)               | Interface unificada de componente (CLI para test, doctor, update)       |
+| [`config.toml`](config.toml)         | Configuração principal do editor para PTY/GUI 24-bit, cursor e atalhos  |
+| [`config-tty.toml`](config-tty.toml) | Configuração de console Raw TTY gerada de `config.toml` (`sync-config`) |
+| [`sync-config.py`](sync-config.py)   | Gerador e validador de paridade `config.toml` -> `config-tty.toml`      |
+| [`themes/`](themes/)                 | Temas calibrados (`dark_plus.toml` e `term16_dark.toml`) sem inversão   |
+| [`languages.toml`](languages.toml)   | Definição de indentação e servidores por linguagem                      |
+| [`AGENTS.md`](AGENTS.md)             | Briefing arquitetural para agentes de inteligência artificial           |
+| [`PRINCIPLES.md`](PRINCIPLES.md)     | Os 22 Princípios de Engenharia UNIX + Clean Code                        |
+| [`ENVIRONMENT.md`](ENVIRONMENT.md)   | Manifesto do ecossistema Universal Environment                          |
 
 ---
 

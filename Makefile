@@ -7,7 +7,7 @@ MAKEFLAGS += --no-print-directory -s
 # Makefile: Helix Modal Editor
 # ----------------------------------------------------------------
 
-.PHONY: help hooks test check-toml format prettier ci
+.PHONY: help hooks sync-config test check-toml format prettier ci
 
 ### ================================
 ### HELP & DOCUMENTATION
@@ -20,6 +20,7 @@ help:
 	printf "  ============================================================\n"; \
 	sec "Setup & Ganchos:"; \
 	cmd "hooks"          "Configura e aplica permissões canônicas em .githooks"; \
+	cmd "sync-config"    "Gera config-tty.toml a partir de config.toml"; \
 	sec "Qualidade & Validação:"; \
 	cmd "test"           "Valida sintaxe de todos os arquivos TOML"; \
 	cmd "format"         "Formata documentações Markdown com Prettier"; \
@@ -40,7 +41,13 @@ hooks:
 ### ================================
 ### TESTING & VALIDATION
 ### ================================
+sync-config:
+	python3 sync-config.py
+	echo "  ✅ Helix: config-tty.toml sincronizado com config.toml"
+
 test: check-toml
+	python3 sync-config.py --check
+	echo "  ✅ Helix: paridade config-tty.toml OK"
 
 check-toml:
 	echo "🧪 Validando sintaxe TOML do Helix..."

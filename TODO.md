@@ -22,6 +22,7 @@
 ## 🛡️ Atributos Entregues
 
 - **Zero Pendências:** Editor modal pós-moderno em Rust operando de forma autônoma e estável.
+- **Suporte Multiplataforma:** Operacional em Linux, FreeBSD, OpenBSD, NetBSD, macOS e Windows (Nativo & MSYS2).
 - **Sincronização:** Total alinhamento com os 22 Princípios de Engenharia UNIX do Universal Environment.
 
 ---

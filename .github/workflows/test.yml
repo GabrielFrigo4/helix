@@ -15,8 +15,12 @@ env:
 
 jobs:
     validate:
-        name: 🔍 Helix Configuration Validation
-        runs-on: ubuntu-latest
+        name: 🔍 Helix Configuration Validation (${{ matrix.os }})
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, macos-latest, windows-latest]
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -26,5 +30,7 @@ jobs:
               with:
                   python-version: "3.12"
 
-            - name: Validate TOML Syntax
-              run: make test
+            - name: Validate TOML Syntax & Config Parity
+              run: |
+                  python -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                  python sync-config.py --check

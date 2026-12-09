@@ -82,10 +82,19 @@ jobs:
                   usesh: true
                   cache-after-prepare: true
                   envs: "CI GITHUB_ACTIONS"
+                  prepare: |
+                      export PATH="/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:${PATH}"
+                      _arch="$(uname -m)"
+                      _rel="$(uname -r | cut -d. -f1,2)"
+                      _conf_path="$(sed -n 's/^PKG_PATH=//p' /etc/pkg_install.conf 2> "/dev/null" | head -n 1)"
+                      _fallback="https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_rel}/All;https://ftp.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_rel}/All;https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/11.0/All;https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/10.0/All"
+                      export PKG_PATH="${_conf_path:+${_conf_path};}${_fallback}"
+                      pkg_add python312 || pkg_add python311
                   run: |
                       export PATH="/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:${PATH}"
-                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
-                      python3 sync-config.py --check
+                      _py="$(command -v python3 || command -v python3.12 || command -v python3.11)"
+                      "${_py}" -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                      "${_py}" sync-config.py --check
 
     illumos:
         name: ☀️ illumos (OmniOS) Matrix

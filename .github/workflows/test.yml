@@ -34,3 +34,18 @@ jobs:
               run: |
                   python -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                   python sync-config.py --check
+
+    test-omnios:
+        name: ☀️ OmniOS (illumos) Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Validate Helix TOML Config in OmniOS
+              uses: vmactions/omnios-vm@v1
+              with:
+                  usesh: true
+                  run: |
+                      set -e
+                      python3 -c "import tomllib, glob; [tomllib.load(open(f,'rb')) for f in glob.glob('*.toml')]; print('OK')"

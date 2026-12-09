@@ -14,13 +14,9 @@ env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-    validate:
-        name: 🔍 Helix Configuration Validation (${{ matrix.os }})
-        runs-on: ${{ matrix.os }}
-        strategy:
-            fail-fast: false
-            matrix:
-                os: [ubuntu-latest, macos-latest, windows-latest]
+    linux:
+        name: 🐧 Linux (Ubuntu) Matrix
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -30,22 +26,117 @@ jobs:
               with:
                   python-version: "3.12"
 
-            - name: Validate TOML Syntax & Config Parity
+            - name: Validate Helix TOML & Sync Parity
               run: |
-                  python -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
-                  python sync-config.py --check
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                  python3 sync-config.py --check
 
-    test-omnios:
-        name: ☀️ OmniOS (illumos) Matrix
+    freebsd:
+        name: 😈 FreeBSD Matrix
         runs-on: ubuntu-24.04
         steps:
             - name: Checkout Code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
-            - name: Validate Helix TOML Config in OmniOS
+            - name: Validate Helix TOML & Sync Parity in FreeBSD
+              uses: vmactions/freebsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  prepare: |
+                      pkg install -r FreeBSD-ports -y python3
+                  run: |
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                      python3 sync-config.py --check
+
+    openbsd:
+        name: 🐡 OpenBSD Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Validate Helix TOML & Sync Parity in OpenBSD
+              uses: vmactions/openbsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  prepare: |
+                      pkg_add -I python%3 || true
+                  run: |
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                      python3 sync-config.py --check
+
+    netbsd:
+        name: 🚩 NetBSD Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Validate Helix TOML & Sync Parity in NetBSD
+              uses: vmactions/netbsd-vm@v1
+              with:
+                  usesh: true
+                  cache-after-prepare: true
+                  envs: "CI GITHUB_ACTIONS"
+                  run: |
+                      export PATH="/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:${PATH}"
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                      python3 sync-config.py --check
+
+    illumos:
+        name: ☀️ illumos (OmniOS) Matrix
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Validate Helix TOML & Sync Parity in illumos (OmniOS)
               uses: vmactions/omnios-vm@v1
               with:
                   usesh: true
                   run: |
                       set -e
-                      python3 -c "import tomllib, glob; [tomllib.load(open(f,'rb')) for f in glob.glob('*.toml')]; print('OK')"
+                      export PATH="/usr/gnu/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH}"
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                      python3 sync-config.py --check
+
+    macos:
+        name: 🍎 macOS (Darwin) Matrix
+        runs-on: macos-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Set up Python
+              uses: actions/setup-python@v7
+              with:
+                  python-version: "3.12"
+
+            - name: Validate Helix TOML & Sync Parity
+              run: |
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                  python3 sync-config.py --check
+
+    windows:
+        name: 🪟 Windows (MSYS2 UCRT64) Matrix
+        runs-on: windows-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Setup MSYS2
+              uses: msys2/setup-msys2@v2
+              with:
+                  msystem: UCRT64
+                  update: true
+                  install: mingw-w64-ucrt-x86_64-python
+
+            - name: Validate Helix TOML & Sync Parity
+              shell: msys2 {0}
+              run: |
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
+                  python3 sync-config.py --check

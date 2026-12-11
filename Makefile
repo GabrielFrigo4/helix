@@ -50,16 +50,16 @@ hooks:
 ### TESTING & VALIDATION
 ### ================================
 sync-config:
-	python3 sync-config.py
+	PYTHONDONTWRITEBYTECODE=1 python3 sync-config.py
 	echo "  ✅ Helix: config-tty.toml sincronizado com config.toml"
 
 test: check-toml
-	python3 sync-config.py --check
+	PYTHONDONTWRITEBYTECODE=1 python3 sync-config.py --check
 	echo "  ✅ Helix: paridade config-tty.toml OK"
 
 check-toml:
 	echo "🧪 Validando sintaxe TOML do Helix..."
-	python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]" && echo "  ✅ Helix: TOML 100% válido"
+	PYTHONDONTWRITEBYTECODE=1 python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]" && echo "  ✅ Helix: TOML 100% válido"
 
 format: prettier
 	echo "✅ Formatação concluída!"

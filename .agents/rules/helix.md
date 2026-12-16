@@ -1,16 +1,18 @@
-# 🧬 Helix Engineering Principles & Guidelines
-
-> Regras de engenharia e diretrizes de desenvolvimento para a configuração do Helix.
-
+---
+description: Regras de engenharia, portabilidade TOML, paridade raw TTY e validação para a configuração do Helix.
+globs: "**/*"
+always_on: true
 ---
 
-## 🏛️ Invariantes de Configuração TOML
+# Helix — Regras de Engenharia
 
-1. **Idempotência & Portabilidade:** As opções em `config.toml` devem funcionar de forma idêntica no Linux, FreeBSD, OpenBSD, NetBSD, macOS e Windows.
-2. **Indentações Declarativas:** Linguagens em `languages.toml` devem seguir a convenção de indentação universal (tabulação ou espaços conforme o ecossistema da linguagem).
-3. **Arquitetura de Comentários em 3 Camadas:**
-    - Topo: Header Banner com 64 `-` (`# --------------------------------...`).
-    - Seções: Delimitador de 32 `=` (`### ================================`).
-    - Subseções: Delimitador de 32 `-` (`### --------------------------------`).
-    - Sem comentários inline desnecessários.
-4. **Resiliência:** Não habilitar opções de LSP que travem a interface caso servidores de linguagem estejam ausentes no host.
+Diretrizes de desenvolvimento para a configuração modular do editor Helix (`${HOME}/.config/helix`).
+
+## Invariantes de Configuração TOML
+
+1. **Portabilidade multi-SO:** opções em `config.toml` devem operar de forma consistente em Linux, FreeBSD, OpenBSD, NetBSD, illumos, macOS e Windows.
+2. **Paridade raw TTY (16 cores):** mantenha `config-tty.toml` sincronizado com `config.toml` para atalhos e edição, preservando `true-color = false` e tema `term16_dark`.
+3. **Indentações declarativas:** `languages.toml` segue a convenção de indentação de cada linguagem (tabs ou espaços).
+4. **Comentários em 3 camadas:** topo com 64 `-` (`# ----...`), seções com 32 `=` (`### ====...`) e subseções com 32 `-` (`### ----...`). Não inclua comentários narrativos inline.
+5. **Resiliência de LSP:** não habilite opções que travem a interface quando servidores de linguagem estiverem ausentes no host.
+6. **Validação:** antes de concluir, valide TOML via `make test`, `./helix.sh test` (ou `tomllib`) e `git diff --check`.

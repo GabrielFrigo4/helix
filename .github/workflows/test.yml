@@ -90,10 +90,83 @@ jobs:
                       _conf_path="$(sed -n 's/^PKG_PATH=//p' /etc/pkg_install.conf 2> "/dev/null" | head -n 1)"
                       _fallback="https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_rel}/All;https://ftp.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_rel}/All;https://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_maj}.0/All;https://ftp.NetBSD.org/pub/pkgsrc/packages/NetBSD/${_arch}/${_maj}.0/All"
                       export PKG_PATH="${_conf_path:+${_conf_path};}${_fallback}"
-                      pkg_add python312 || pkg_add python311
+                      _sort_versions_desc() {
+                        awk '
+                          NF {
+                            orig = $0; key = ""; rest = orig
+                            while (match(rest, /[0-9]+/)) {
+                              num = substr(rest, RSTART, RLENGTH)
+                              sub(/^0+/, "", num)
+                              if (num == "") num = "0"
+                              while (length(num) < 12) num = "0" num
+                              key = key substr(rest, 1, RSTART - 1) num
+                              rest = substr(rest, RSTART + RLENGTH)
+                            }
+                            printf "%s\t%s\n", key rest, orig
+                          }
+                        ' | LC_ALL=C sort -r | cut -f2-
+                      }
+                      _nb_find_pkgs() {
+                        _pat="$1"
+                        _found=""
+                        if command -v pkgin > "/dev/null" 2>&1; then
+                          _found="$(pkgin search "^${_pat}" 2> "/dev/null" | awk '{print $1}' | sed -n 's/^\('"${_pat}"'\)-[0-9].*/\1/p' | sort -u | _sort_versions_desc || true)"
+                        fi
+                        if [ -z "${_found}" ] && command -v ftp > "/dev/null" 2>&1; then
+                          _old_ifs="${IFS}"
+                          IFS=';'
+                          for _repo_url in ${PKG_PATH}; do
+                            [ -n "${_repo_url}" ] || continue
+                            _idx_url="${_repo_url%/}/"
+                            _found="$(ftp -V -q 15 -o - "${_idx_url}" 2> "/dev/null" | grep -oE "href=\"${_pat}-[0-9]" | sed 's/^href="//;s/-[0-9]$//' | sort -u | _sort_versions_desc || true)"
+                            [ -n "${_found}" ] && break
+                          done
+                          IFS="${_old_ifs}"
+                        fi
+                        if [ -n "${_found}" ]; then
+                          printf '%s\n' "${_found}"
+                        fi
+                      }
+                      _nb_install() {
+                        if command -v pkg_add > "/dev/null" 2>&1; then
+                          pkg_add -u "$1" || pkg_add -I "$1" || pkg_add "$1"
+                        elif command -v pkgin > "/dev/null" 2>&1; then
+                          pkgin -y install "$1"
+                        else
+                          return 1
+                        fi
+                      }
+                      _nb_py_latest() {
+                        for _b in /usr/pkg/bin/python3.[0-9]*; do
+                          [ -x "${_b}" ] && printf '%s\n' "${_b}"
+                        done | grep -E '/python3\.[0-9]+$' | _sort_versions_desc | head -n 1 || true
+                      }
+                      _nb_py_ok() {
+                        [ -n "$1" ] && [ -x "$1" ] && "$1" -B -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' > "/dev/null" 2>&1
+                      }
+                      _py_cmd="$(command -v python3 2> "/dev/null" || true)"
+                      _py_existing="$(_nb_py_latest)"
+                      if ! _nb_py_ok "${_py_cmd}" && ! _nb_py_ok "${_py_existing}"; then
+                        _py_pkgs="$(_nb_find_pkgs 'python3[0-9][0-9]*' || true)"
+                        for _pp in ${_py_pkgs}; do
+                          _nb_install "${_pp}" || true
+                          _py_existing="$(_nb_py_latest)"
+                          _nb_py_ok "${_py_existing}" && break
+                        done
+                      fi
+                      _py_latest="$(_nb_py_latest)"
+                      if _nb_py_ok "${_py_latest}" && ! _nb_py_ok /usr/pkg/bin/python3; then
+                        ln -sf "${_py_latest}" /usr/pkg/bin/python3
+                      fi
+                      _py_final="$(command -v python3 2> "/dev/null" || _nb_py_latest)"
+                      _nb_py_ok "${_py_final}"
                   run: |
                       export PATH="/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin:${PATH}"
-                      _py="$(command -v python3 || command -v python3.12 || command -v python3.11)"
+                      _py="$(command -v python3 2> "/dev/null" || true)"
+                      if [ -z "${_py}" ]; then
+                        _py="$(for _b in /usr/pkg/bin/python3.[0-9]*; do [ -x "${_b}" ] && printf '%s\n' "${_b}"; done | grep -E '/python3\.[0-9]+$' | awk -F. '{ printf "%012d\t%s\n", $NF, $0 }' | LC_ALL=C sort -r | head -n 1 | cut -f2- || true)"
+                      fi
+                      [ -n "${_py}" ]
                       "${_py}" -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                       "${_py}" sync-config.py --check
 

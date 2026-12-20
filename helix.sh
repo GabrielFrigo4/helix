@@ -25,6 +25,7 @@ _helix_help() {
 		  helix.sh [comando]
 
 		Comandos:
+		  update    Atualiza o repositório do Helix via git
 		  test      Valida a sintaxe TOML dos arquivos de configuracao
 		  doctor    Verifica presenca do binario hx e ambiente
 		  help      Exibe esta mensagem de ajuda
@@ -50,8 +51,15 @@ _helix_doctor() {
 	fi
 }
 
+
+_helix_update() {
+	echo "🔄 [Helix] Atualizando repositório Helix..."
+	git -C "${_HELIX_ROOT}" pull --ff-only 2> "/dev/null" || git -C "${_HELIX_ROOT}" pull || true
+}
+
 _cmd="${1:-help}"
 case "${_cmd}" in
+	update)        _helix_update ;;
 	test)           _helix_test ;;
 	doctor)         _helix_doctor ;;
 	help|-h|--help) _helix_help ;;

@@ -5,10 +5,14 @@ on:
         branches: [main, master]
     pull_request:
         branches: [main, master]
+    workflow_dispatch:
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
+
+permissions:
+    contents: read
 
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -17,23 +21,25 @@ jobs:
     linux:
         name: 🐧 Linux (Ubuntu)
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
 
-            - name: Set up Python
+            - name: Setup Python
               uses: actions/setup-python@v7
               with:
                   python-version: "3.x"
 
             - name: Validate Helix TOML & Sync Parity
               run: |
-                  python3 -B test/check_toml.py
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                   python3 sync-config.py --check
 
     freebsd:
         name: 😈 FreeBSD
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -47,12 +53,13 @@ jobs:
                   prepare: |
                       pkg install -r FreeBSD-ports -y python3
                   run: |
-                      python3 -B test/check_toml.py
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                       python3 sync-config.py --check
 
     openbsd:
         name: 🐡 OpenBSD
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -66,12 +73,13 @@ jobs:
                   prepare: |
                       pkg_add -I python%3 || true
                   run: |
-                      python3 -B test/check_toml.py
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                       python3 sync-config.py --check
 
     netbsd:
         name: 🚩 NetBSD
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -167,46 +175,50 @@ jobs:
                         _py="$(for _b in /usr/pkg/bin/python3.[0-9]*; do [ -x "${_b}" ] && printf '%s\n' "${_b}"; done | grep -E '/python3\.[0-9]+$' | awk -F. '{ printf "%012d\t%s\n", $NF, $0 }' | LC_ALL=C sort -r | head -n 1 | cut -f2- || true)"
                       fi
                       [ -n "${_py}" ]
-                      "${_py}" -B test/check_toml.py
+                      "${_py}" -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                       "${_py}" sync-config.py --check
 
     illumos:
         name: ☀️ illumos (OmniOS)
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
 
-            - name: Validate Helix TOML & Sync Parity in illumos (OmniOS)
+            - name: Validate Helix TOML & Sync Parity in illumos
               uses: vmactions/omnios-vm@v1
               with:
                   usesh: true
+                  envs: "CI GITHUB_ACTIONS"
                   run: |
                       set -e
                       export PATH="/usr/gnu/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH}"
-                      python3 -B test/check_toml.py
+                      python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                       python3 sync-config.py --check
 
     macos:
         name: 🍎 macOS (Darwin)
         runs-on: macos-latest
+        timeout-minutes: 15
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
 
-            - name: Set up Python
+            - name: Setup Python
               uses: actions/setup-python@v7
               with:
                   python-version: "3.x"
 
             - name: Validate Helix TOML & Sync Parity
               run: |
-                  python3 -B test/check_toml.py
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                   python3 sync-config.py --check
 
     windows:
-        name: 🪟 Windows (MSYS2)
+        name: 🪟 Windows
         runs-on: windows-latest
+        timeout-minutes: 15
         steps:
             - name: Checkout Code
               uses: actions/checkout@v7
@@ -215,11 +227,11 @@ jobs:
               uses: msys2/setup-msys2@v2
               with:
                   msystem: UCRT64
-                  update: true
+                  update: false
                   install: mingw-w64-ucrt-x86_64-python
 
             - name: Validate Helix TOML & Sync Parity
               shell: msys2 {0}
               run: |
-                  python3 -B test/check_toml.py
+                  python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('**/*.toml', recursive=True)]"
                   python3 sync-config.py --check

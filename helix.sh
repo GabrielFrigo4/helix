@@ -35,19 +35,19 @@ _helix_help() {
 _helix_test() {
 	echo "🧪 [Helix] Validando sintaxe TOML..."
 	if command -v python3 > "/dev/null" 2>&1; then
-		python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('${_HELIX_ROOT}/**/*.toml', recursive=True)]" && echo "  ✅ Helix: TOML 100% válido"
+		python3 -c "import glob, tomllib; [tomllib.load(open(f, 'rb')) for f in glob.glob('${_HELIX_ROOT}/**/*.toml', recursive=True)]" && echo "  ✔ Helix: TOML 100% válido"
 	else
-		echo "ℹ️  Python3 não encontrado para validação TOML."
+		echo "•  Python3 não encontrado para validação TOML."
 	fi
 }
 
 _helix_doctor() {
 	echo "🔍 [Helix] Diagnóstico do componente..."
 	if command -v hx > "/dev/null" 2>&1; then
-		echo "  ✅ hx detectado: $(command -v hx)"
+		echo "  ✔ hx detectado: $(command -v hx)"
 		hx --version | sed 's/^/     /'
 	else
-		echo "  ❌ hx não encontrado no PATH."
+		echo "  ✘ hx não encontrado no PATH."
 	fi
 }
 
@@ -64,7 +64,7 @@ case "${_cmd}" in
 	doctor)         _helix_doctor ;;
 	help|-h|--help) _helix_help ;;
 	*)
-		echo "❌ Comando desconhecido: ${_cmd}" >&2
+		echo "✘ Comando desconhecido: ${_cmd}" >&2
 		_helix_help >&2
 		exit 1
 		;;
